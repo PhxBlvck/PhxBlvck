@@ -12,25 +12,35 @@
 <body>
   <main>
     <header class="intro">
-      <a class="back" href="https://github.com/PhxBlvck">← GitHub profile</a>
+      <div class="intro-controls">
+        <a class="back" href="https://github.com/PhxBlvck">← GitHub profile</a>
+        <label class="theme-control">
+          Theme
+          <select id="theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </div>
       <h1>Contribution Snake</h1>
-      <p>Collect the green squares on PhxBlvck’s GitHub contribution calendar.</p>
     </header>
 
     <section class="game" aria-label="Contribution Snake game">
+      <div class="board">
+        <canvas id="board" aria-label="Snake board showing the GitHub contribution calendar"></canvas>
+      </div>
+
       <div class="game-header">
         <div>
           <strong id="status" role="status">Loading calendar…</strong>
           <p id="hint">Use arrow keys, WASD, or the direction buttons.</p>
         </div>
-        <div class="tally">
-          <span>Collected</span>
-          <strong id="tally">—</strong>
+        <div class="metrics" role="group" aria-label="Game statistics">
+          <div><span>Score</span><strong id="score">—</strong></div>
+          <div><span>Length</span><strong id="length">—</strong></div>
+          <div><span>Best</span><strong id="best">—</strong></div>
         </div>
-      </div>
-
-      <div class="board">
-        <canvas id="board" aria-label="Snake board showing the GitHub contribution calendar"></canvas>
       </div>
 
       <div class="game-footer">
@@ -47,7 +57,16 @@
       </div>
     </section>
 
-    <footer id="calendar-dates"></footer>
+    <footer>
+      <div class="food-legend" aria-label="Length gained per square">
+        <span>Growth per square</span>
+        <span class="food-level" data-level="1">+1</span>
+        <span class="food-level" data-level="2">+2</span>
+        <span class="food-level" data-level="3">+3</span>
+        <span class="food-level" data-level="4">+4</span>
+      </div>
+      <p id="calendar-dates"></p>
+    </footer>
   </main>
 </body>
 </html>
