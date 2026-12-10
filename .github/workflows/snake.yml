@@ -1,74 +1,71 @@
 name: Publish Contribution Snake
 
 on:
+  push:
+    branches: ['**']
+    paths:
+      - .github/workflows/snake.yml
+      - README.md
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions: {}
 
 concurrency:
-  group: contribution-snake
+  group: contribution-snake-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+      pages: read
     steps:
-      - name: Check out source
-        uses: actions/checkout@v6
-        with:
-          persist-credentials: false
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
+      - name: Build Contribution Snake
+        id: snake
+        uses: PhxBlvck/snk-play/.github/actions/build-contribution-snake@main
         with:
-          node-version: '24'
+          github_user: ${{ vars.SNK_GITHUB_USER || github.repository_owner }}
+          github_token: ${{ github.token }}
 
-      - name: Build the live contribution map
-        run: node .github/scripts/build-map.mjs
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          GITHUB_USER: ${{ github.repository_owner }}
-
-      - name: Generate profile animations
-        uses: Platane/snk/svg-only@v3
+      - name: Publish profile SVGs
+        uses: crazy-max/ghaction-github-pages@80cf0dddcbee30a0e5f9da6af0402c3aef8d1856 # v5.1.0
         with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg?palette=github-dark
-
-      - name: Publish profile animations
-        uses: crazy-max/ghaction-github-pages@v3.1.0
-        with:
-          target_branch: output
-          build_dir: dist
+          target_branch: ${{ vars.SNK_OUTPUT_BRANCH || 'output' }}
+          build_dir: ${{ steps.snake.outputs.profile }}
+          keep_history: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Upload the static game
+      - name: Upload the game
         uses: actions/upload-pages-artifact@v4
         with:
-          path: web
+          path: ${{ steps.snake.outputs.site }}
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.game-url.outputs.url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Set the playable deployment URL
+        id: game-url
+        shell: bash
+        env:
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+        run: printf 'url=%s/snk/\n' "${PAGES_URL%/}" >> "$GITHUB_OUTPUT"
