@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play Contribution Snake on PhxBlvck’s live GitHub contribution calendar.">
+  <meta name="color-scheme" content="light dark">
+  <title>Contribution Snake · PhxBlvck</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <a class="back" href="https://github.com/PhxBlvck">← GitHub profile</a>
+      <h1>Contribution Snake</h1>
+      <p>Collect the green squares on PhxBlvck’s GitHub contribution calendar.</p>
+    </header>
+
+    <section class="game" aria-label="Contribution Snake game">
+      <div class="game-header">
+        <div>
+          <strong id="status" role="status">Loading calendar…</strong>
+          <p id="hint">Use arrow keys, WASD, or the direction buttons.</p>
+        </div>
+        <div class="tally">
+          <span>Collected</span>
+          <strong id="tally">—</strong>
+        </div>
+      </div>
+
+      <div class="board">
+        <canvas id="board" aria-label="Snake board showing the GitHub contribution calendar"></canvas>
+      </div>
+
+      <div class="game-footer">
+        <div class="actions">
+          <button id="restart" type="button" disabled>New game</button>
+          <button id="pause" type="button" disabled>Pause</button>
+        </div>
+        <div class="direction-pad" role="group" aria-label="Direction controls">
+          <button type="button" data-direction="up" aria-label="Up" disabled>↑</button>
+          <button type="button" data-direction="left" aria-label="Left" disabled>←</button>
+          <button type="button" data-direction="down" aria-label="Down" disabled>↓</button>
+          <button type="button" data-direction="right" aria-label="Right" disabled>→</button>
+        </div>
+      </div>
+    </section>
+
+    <footer id="calendar-dates"></footer>
+  </main>
+</body>
+</html>
